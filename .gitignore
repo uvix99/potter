@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+
+# Generated screenshots
+Screenshots/
+
+# VS Code
+.vscode/
+
+# Environment files (for future API keys)
+.env
