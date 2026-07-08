@@ -5,22 +5,22 @@ import re
 from config import ASSISTANT_NAME, REPEAT_MESSAGE
 
 from speech import speak, listen, recognizer
-from router import CommandRouter
+from command_router import CommandRouter
 
 from apps import open_app, open_any_app, close_app
 from browser import open_website, google_search
 from folders import open_folder
 from notes import save_note, get_latest_note, open_notes_folder
-from weather import get_weather
+from modules.weather import get_weather
 from news import get_news
 from music import music_control
 from reminders import set_reminder
 
 router = CommandRouter()
-router.register_many(
-    get_weather,
-    get_news,
-)
+
+from modules.register import register_commands
+
+register_commands(router)
 
 from system import (
     tell_time,
