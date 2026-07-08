@@ -5,6 +5,7 @@ import re
 from config import ASSISTANT_NAME, REPEAT_MESSAGE
 
 from speech import speak, listen, recognizer
+from router import CommandRouter
 
 from apps import open_app, open_any_app, close_app
 from browser import open_website, google_search
@@ -14,6 +15,12 @@ from weather import get_weather
 from news import get_news
 from music import music_control
 from reminders import set_reminder
+
+router = CommandRouter()
+router.register_many(
+    get_weather,
+    get_news,
+)
 
 from system import (
     tell_time,
@@ -48,6 +55,8 @@ try:
     while True:
 
         command = listen()
+        if router.handle(command):
+            continue
 
         if not command:
             time.sleep(0.5)
@@ -161,8 +170,8 @@ try:
         elif google_search(command):
             pass
 
-        elif get_weather(command):
-            pass
+        #elif get_weather(command):
+            #pass
 
         elif get_news(command):
             pass

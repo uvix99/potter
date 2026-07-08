@@ -47,3 +47,10 @@ def get_weather(command):
         speak("Unable to get weather information.")
 
         return True
+    
+def handle_weather(command):
+    if "weather" not in command:
+        return False
+
+    get_weather()
+    return True
