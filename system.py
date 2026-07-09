@@ -1,77 +1,113 @@
-import datetime
-import psutil
-import os
 import ctypes
+import datetime
+import os
+
+import psutil
 
 from speech import speak
+from utils.logger import logger
 
 
 def tell_time():
+    """Speak the current system time."""
 
     current_time = datetime.datetime.now().strftime("%I:%M %p")
+
+    logger.info(f"Time requested: {current_time}")
 
     speak(f"The time is {current_time}")
 
 
 def tell_date():
+    """Speak today's date."""
 
     current_date = datetime.datetime.now().strftime("%d %B %Y")
+
+    logger.info(f"Date requested: {current_date}")
 
     speak(f"Today is {current_date}")
 
 
 def battery_status():
+    """Speak the current battery percentage."""
 
     battery = psutil.sensors_battery()
 
     if battery:
 
+        logger.info(f"Battery status: {battery.percent}%")
+
         speak(f"Battery is at {battery.percent} percent")
 
     else:
+
+        logger.warning("Battery information unavailable")
 
         speak("Battery information is not available")
 
 
 def system_control(command):
+    """Handle system control commands."""
 
-    if "shutdown computer" in command:
+    try:
 
-        speak("Shutting down the computer")
+        if "shutdown computer" in command:
 
-        os.system("shutdown /s /t 5")
+            logger.info("Shutdown requested")
 
-        return True
+            speak("Shutting down the computer")
 
-    elif "restart computer" in command:
+            os.system("shutdown /s /t 5")
 
-        speak("Restarting the computer")
+            return True
 
-        os.system("shutdown /r /t 5")
+        elif "restart computer" in command:
 
-        return True
+            logger.info("Restart requested")
 
-    elif "lock computer" in command:
+            speak("Restarting the computer")
 
-        speak("Locking the computer")
+            os.system("shutdown /r /t 5")
 
-        ctypes.windll.user32.LockWorkStation()
+            return True
 
-        return True
+        elif "lock computer" in command:
 
-    elif "sleep computer" in command:
+            logger.info("Lock workstation requested")
 
-        speak("Putting the computer to sleep")
+            speak("Locking the computer")
 
-        os.system("rundll32.exe powrprof.dll,SetSuspendState 0,1,0")
+            ctypes.windll.user32.LockWorkStation()
 
-        return True
+            return True
 
-    elif "cancel shutdown" in command:
+        elif "sleep computer" in command:
 
-        speak("Shutdown cancelled")
+            logger.info("Sleep requested")
 
-        os.system("shutdown /a")
+            speak("Putting the computer to sleep")
+
+            os.system(
+                "rundll32.exe powrprof.dll,SetSuspendState 0,1,0"
+            )
+
+            return True
+
+        elif "cancel shutdown" in command:
+
+            logger.info("Shutdown cancelled")
+
+            speak("Shutdown cancelled")
+
+            os.system("shutdown /a")
+
+            return True
+
+    except Exception:
+
+        logger.exception("System control error")
+
+        speak("I couldn't complete the requested system operation.")
 
         return True
 

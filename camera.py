@@ -1,19 +1,26 @@
-import cv2
 import threading
 
+import cv2
+
 from speech import speak
+from utils.logger import logger
 
 camera_running = False
 camera_thread = None
 
 
 def run_camera():
+    """Run the camera feed in a background thread."""
 
     global camera_running
+
+    logger.info("Starting camera")
 
     cap = cv2.VideoCapture(0)
 
     if not cap.isOpened():
+
+        logger.error("Unable to access the camera")
 
         speak("Unable to access the camera")
 
@@ -21,24 +28,37 @@ def run_camera():
 
         return
 
-    while camera_running:
+    try:
 
-        ret, frame = cap.read()
+        while camera_running:
 
-        if not ret:
-            break
+            ret, frame = cap.read()
 
-        cv2.imshow("Potter Camera", frame)
+            if not ret:
+                logger.warning("Failed to read camera frame")
+                break
 
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+            cv2.imshow("Potter Camera", frame)
 
-            camera_running = False
+            if cv2.waitKey(1) & 0xFF == ord("q"):
 
-            break
+                logger.info("Camera closed using keyboard")
 
-    cap.release()
+                camera_running = False
 
-    cv2.destroyAllWindows()
+                break
+
+    except Exception:
+
+        logger.exception("Camera Error")
+
+    finally:
+
+        cap.release()
+
+        cv2.destroyAllWindows()
+
+        logger.info("Camera stopped")
 
 
 def camera_control(command):
@@ -50,17 +70,22 @@ def camera_control(command):
 
         if camera_running:
 
+            logger.info("Camera is already running")
+
             speak("Camera is already running")
 
             return True
+
+        logger.info("Opening camera")
 
         speak("Opening camera")
 
         camera_running = True
 
-        camera_thread = threading.Thread(target=run_camera)
-
-        camera_thread.daemon = True
+        camera_thread = threading.Thread(
+            target=run_camera,
+            daemon=True
+        )
 
         camera_thread.start()
 
@@ -70,9 +95,13 @@ def camera_control(command):
 
         if not camera_running:
 
+            logger.info("Camera is already off")
+
             speak("Camera is already off")
 
             return True
+
+        logger.info("Closing camera")
 
         speak("Closing camera")
 

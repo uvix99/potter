@@ -1,25 +1,36 @@
+from router_result import RouterResult
+from utils.logger import logger
+
+
 class CommandRouter:
     def __init__(self):
         self.commands = []
 
-    def register(self, handler):
-        """Register a single command handler."""
-        self.commands.append(handler)
-
     def register_many(self, *handlers):
-        """Register multiple handlers at once."""
+        """Register multiple command handlers."""
         self.commands.extend(handlers)
 
     def handle(self, command):
-        print(f"[Router] Received: {command}")
+
+        logger.info(f"Router received: {command}")
 
         for handler in self.commands:
             try:
-                if handler(command):
-                    print(f"[Router] Handled by: {handler.__name__}")
-                    return True
-            except Exception as e:
-                print(f"[Router] Error in {handler.__name__}: {e}")
+                result = handler(command)
 
-        print("[Router] No handler found.")
-        return False
+                if result == RouterResult.EXIT:
+                    logger.info("Exit requested.")
+                    return RouterResult.EXIT
+
+                if result == RouterResult.HANDLED or result is True:
+                    logger.info(f"Handled by {handler.__name__}")
+                    return RouterResult.HANDLED
+
+            except Exception:
+                logger.exception(
+                    f"Error in handler: {handler.__name__}"
+                )
+
+        logger.warning("No handler found.")
+
+        return RouterResult.NOT_HANDLED

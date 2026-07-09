@@ -3,18 +3,22 @@ import time
 
 from speech import speak, listen
 from reminders import set_reminder
+from utils.logger import logger
 
 
-def handle_reminders(command):
+def handle_reminder(command):
 
     if "remind me" not in command:
         return False
+
+    logger.info("Reminder creation started")
 
     speak("What should I remind you about?")
 
     task = listen()
 
     if not task:
+        logger.info("Reminder task was not recognized")
         speak("I couldn't understand the reminder.")
         return True
 
@@ -24,6 +28,7 @@ def handle_reminders(command):
     seconds = listen()
 
     if not seconds:
+        logger.info("Reminder time was not recognized")
         speak("I couldn't understand the time.")
         return True
 
@@ -38,9 +43,15 @@ def handle_reminders(command):
 
         set_reminder(task, seconds)
 
+        logger.info(
+            f"Reminder created: '{task}' in {seconds} seconds"
+        )
+
         speak(f"Okay. I will remind you in {seconds} seconds.")
 
-    except Exception:
+    except ValueError:
+
+        logger.warning(f"Invalid reminder time: {seconds}")
 
         speak("I couldn't understand the time.")
 

@@ -1,75 +1,105 @@
 import os
-from speech import speak
+
 from config import apps, RESERVED_COMMANDS, app_processes
+from speech import speak
+from utils.logger import logger
 
 
 def open_app(command):
-    print("DEBUG Command:", command)
 
     if not command.startswith("open "):
         return False
 
     app_name = command.replace("open ", "").strip()
 
-    if app_name in apps:
-        print("DEBUG: Before speak")
+    if app_name not in apps:
+        return False
 
-        speak(f"Opening {app_name}")
+    logger.info(f"Opening registered application: {app_name}")
 
-        print("DEBUG: After speak")
+    speak(f"Opening {app_name}")
+
+    try:
 
         os.startfile(apps[app_name])
 
-        print("DEBUG: After startfile")
+        logger.info(f"{app_name} opened successfully")
 
-        return True
+    except Exception:
 
-    return False
+        logger.exception(f"Failed to open {app_name}")
+
+        speak("I couldn't open that application.")
+
+    return True
 
 
 def open_any_app(command):
 
-    if command.startswith("open "):
+    if not command.startswith("open "):
+        return False
 
-        app_name = command.replace("open ", "").strip()
+    app_name = command.replace("open ", "").strip()
 
-        if app_name in RESERVED_COMMANDS:
-            return False
+    if app_name in RESERVED_COMMANDS:
+        return False
 
-        try:
-            speak(f"Opening {app_name}")
+    logger.info(f"Attempting generic application launch: {app_name}")
 
-            result = os.system(f'start "" "{app_name}"')
+    try:
 
-            print("DEBUG Result:", result)
+        speak(f"Opening {app_name}")
 
-            return True
+        result = os.system(f'start "" "{app_name}"')
 
-        except Exception as e:
-            print("ERROR:", e)
-            speak("Could not open application")
+        if result != 0:
+            logger.warning(
+                f"Generic application launch returned code {result}"
+            )
 
-    return False
+        else:
+            logger.info(f"{app_name} launched successfully")
+
+    except Exception:
+
+        logger.exception(f"Failed to launch {app_name}")
+
+        speak("Could not open application")
+
+    return True
 
 
 def close_app(command):
 
-    if command.startswith("close "):
+    if not command.startswith("close "):
+        return False
 
-        app_name = command.replace("close ", "").strip()
+    app_name = command.replace("close ", "").strip()
 
-        if app_name in app_processes:
+    if app_name not in app_processes:
 
-            speak(f"Closing {app_name}")
+        logger.info(f"Unknown application requested: {app_name}")
 
-            os.system(
-                f'taskkill /F /IM "{app_processes[app_name]}" >nul 2>&1'
-            )
+        speak("I don't know that application.")
 
-            return True
+        return True
 
-        else:
-            speak("I don't know that application.")
-            return True
+    logger.info(f"Closing application: {app_name}")
 
-    return False
+    speak(f"Closing {app_name}")
+
+    try:
+
+        os.system(
+            f'taskkill /F /IM "{app_processes[app_name]}" >nul 2>&1'
+        )
+
+        logger.info(f"{app_name} closed successfully")
+
+    except Exception:
+
+        logger.exception(f"Failed to close {app_name}")
+
+        speak("Unable to close the application.")
+
+    return True

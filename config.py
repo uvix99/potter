@@ -1,6 +1,22 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def require_env(name):
+    value = os.getenv(name)
+
+    if not value:
+        raise RuntimeError(f"Environment variable '{name}' is missing.")
+
+    return value
 
 ASSISTANT_NAME = "potter"
+
+OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
+NEWS_API_KEY = os.getenv("NEWS_API_KEY")
+
+
 REPEAT_MESSAGE = "Pardon me, could you repeat that?"
 
 apps = {
@@ -42,3 +58,5 @@ app_processes = {
 WEATHER_API_KEY = "f0c7aea30f7e2328433e62745a3b5b0c"
 
 DEFAULT_CITY = "Bangalore"
+
+NEWS_API_KEY = "8b9efd8bab1bccf9cd1cb9ee8d11235d"

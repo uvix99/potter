@@ -1,41 +1,61 @@
 import pyautogui
 
 from speech import speak
+from utils.logger import logger
 
 
 def volume_control(command):
+    """Handle system volume controls."""
 
-    if "volume up" in command:
+    try:
 
-        for _ in range(5):
-            pyautogui.press("volumeup")
+        if "volume up" in command:
 
-        speak("Volume increased")
+            logger.info("Volume up requested")
 
-        return True
+            for _ in range(5):
+                pyautogui.press("volumeup")
 
-    elif "volume down" in command:
+            speak("Volume increased")
 
-        for _ in range(5):
-            pyautogui.press("volumedown")
+            return True
 
-        speak("Volume decreased")
+        elif "volume down" in command:
 
-        return True
+            logger.info("Volume down requested")
 
-    elif "mute" in command:
+            for _ in range(5):
+                pyautogui.press("volumedown")
 
-        pyautogui.press("volumemute")
+            speak("Volume decreased")
 
-        speak("Volume muted")
+            return True
 
-        return True
+        elif "mute" in command and "unmute" not in command:
 
-    elif "unmute" in command:
+            logger.info("Mute requested")
 
-        pyautogui.press("volumemute")
+            pyautogui.press("volumemute")
 
-        speak("Volume unmuted")
+            speak("Volume muted")
+
+            return True
+
+        elif "unmute" in command:
+
+            logger.info("Unmute requested")
+
+            pyautogui.press("volumemute")
+
+            speak("Volume unmuted")
+
+            return True
+
+    except Exception:
+
+        logger.exception("Volume control failed")
+
+        speak("I couldn't change the volume.")
 
         return True
 
